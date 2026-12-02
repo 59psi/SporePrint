@@ -50,7 +50,7 @@ SKIP_START="${SPOREPRINT_SKIP_START:-0}"
 # The broker image — MUST equal services.mqtt.image in docker-compose.yml
 # (tests/test_docker.py). Password hashes are generated inside it so their
 # format always matches the broker that reads them.
-MOSQUITTO_IMAGE="eclipse-mosquitto:2.1.2-alpine"
+MOSQUITTO_IMAGE="eclipse-mosquitto:2.1.4-alpine"
 
 # ── Output helpers ───────────────────────────────────────────────────────────
 if [ -t 1 ]; then

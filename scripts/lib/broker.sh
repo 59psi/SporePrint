@@ -25,7 +25,7 @@
 # shows in the host's `ps`.
 
 # Must equal services.mqtt.image in docker-compose.yml (tests/test_docker.py).
-SP_MOSQUITTO_IMAGE="eclipse-mosquitto:2.1.2-alpine"
+SP_MOSQUITTO_IMAGE="eclipse-mosquitto:2.1.4-alpine"
 SP_BROKER_UID=1883
 
 SP_DOCKER_MODE=""   # "" (no usable docker) | docker | sudo
