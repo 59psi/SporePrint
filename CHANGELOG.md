@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   uv to 0.13.9. Images: `python:3.12.16-slim` (server), `nginx:1.30.8-alpine`
   (dashboard), `eclipse-mosquitto:2.1.4-alpine` and `binwiederhier/ntfy:v2.38.1`
   (compose), each still pinned to an exact tag and digest.
+- **The dashboard bundle (`ui/dist`) is rebuilt with the updated frontend
+  toolchain** (Vite 8.4.0, Tailwind 4.3.5, React Router 7.18.7). The dashboard
+  source and the Builder data chunks are unchanged; the main script, its
+  stylesheet and the third-party license list are new builds.
 
 ## [5.2.4] - 2026-10-20
 
