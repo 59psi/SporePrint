@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **The release build's penv takes setuptools 84.2.1.** `requirements-penv.txt`
+  leaves 84.0.0 (advisory fixed in 84.1.0), which builds the editable esptool;
+  the `.in` floor rises to match. Every other hash-pinned package is
+  unchanged. The release workflow's actions move to setup-python 7.1.0 and
+  action-gh-release 3.0.4.
+
 ## [5.2.4] - 2026-10-20
 
 ### Security

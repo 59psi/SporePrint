@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **opentelemetry-api 1.45.3.** The server lockfile leaves 1.45.0, which two
+  advisories cover (fixed in 1.45.1 and 1.45.2).
+
+### Changed
+
+- **Dependency refresh.** Server floors and lock: FastAPI 0.165.0, Starlette
+  1.10.0, pydantic 2.14.4, pydantic-settings 2.16.3, python-multipart 0.0.34,
+  python-engineio 4.15.1, anyio 4.16.0, icalendar 7.3.2; dev tools pytest
+  9.2.0, pytest-asyncio 1.5.0, ruff 0.17.6. The server image's build pin moves
+  uv to 0.13.9. Images: `python:3.12.16-slim` (server), `nginx:1.30.8-alpine`
+  (dashboard), `eclipse-mosquitto:2.1.4-alpine` and `binwiederhier/ntfy:v2.38.1`
+  (compose), each still pinned to an exact tag and digest.
+
 ## [5.2.4] - 2026-10-20
 
 ### Security
