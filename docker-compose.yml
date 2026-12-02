@@ -233,7 +233,7 @@ services:
     restart: unless-stopped
 
   mqtt:
-    image: eclipse-mosquitto:2.1.2-alpine
+    image: eclipse-mosquitto:2.1.4-alpine
     # LAN-scoped, credentialed broker (allow_anonymous false + per-user ACL).
     # 1883 is published on the LAN (IPv4) so firmware nodes can reach it; 8883
     # adds TLS for nodes that opt in. Never expose either port to the public
