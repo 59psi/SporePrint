@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   toolchain** (Vite 8.4.0, Tailwind 4.3.5, React Router 7.18.7). The dashboard
   source and the Builder data chunks are unchanged; the main script, its
   stylesheet and the third-party license list are new builds.
+  Its license list now names lucide-react 1.84.0 (the icons the dashboard
+  uses build byte for byte as before).
 
 ## [5.2.4] - 2026-10-20
 
