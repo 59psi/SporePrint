@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.5] - 2026-12-02
+
 ### Security
 
 - **opentelemetry-api 1.45.3.** The server lockfile leaves 1.45.0, which two

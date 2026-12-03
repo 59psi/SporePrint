@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.5] - 2026-12-02
+
 ### Security
 
 - **The release build's penv takes setuptools 84.2.1.** `requirements-penv.txt`
