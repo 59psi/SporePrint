@@ -138,7 +138,10 @@ async def test_a_closet_watched_only_by_integrations_trains_a_model():
     weather_rows, telemetry_rows = [], []
     for h in range(1, 9 * 24):
         ts = hour0 - h * 3600
-        outdoor = 50.0 + (h % 24)
+        # A 23-hour cycle, not 24: on a 24-hour one, outdoor_temp is a linear
+        # function of the hour-of-day feature whenever the test starts in
+        # the 23:00 UTC hour, the fit is singular and no model is stored.
+        outdoor = 50.0 + (h % 23)
         weather_rows.append((ts, "openmeteo", outdoor, 60.0 + (h % 7)))
         indoor_f = 60.0 + outdoor / 4 + (h % 5) * 0.1
         telemetry_rows.append((ts + 30, "aranet-1", "temp_c", (indoor_f - 32) * 5 / 9))
