@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.6] - 2026-12-06
+
+### Changed
+
+- Lockstep version bump in step with the cloud parent — no firmware code
+  changes in this release.
+
 ## [5.2.5] - 2026-12-02
 
 ### Security
