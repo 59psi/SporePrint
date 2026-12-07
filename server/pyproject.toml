@@ -20,7 +20,7 @@ dependencies = [
     # anthropic 1.x (httpx2-based). Only plain AsyncAnthropic(api_key=...)
     # .messages.create(model, max_tokens, system, messages) is used — none of
     # the parameters/aliases 1.0 removed.
-    "anthropic>=1.13.0,<2.0",
+    "anthropic>=2.12.0,<3.0",
     "httpx>=0.27,<1.0",
     # Pillow does not backport fixes; 13.0.0 closes the advisories open
     # against every 12.x release. Only reached via qrcode labels.
