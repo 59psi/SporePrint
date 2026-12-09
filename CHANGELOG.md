@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **The cloud can check a paired Pi's nodes and platform.** The cloud
+  heartbeat now also lists each node's firmware version, type, board,
+  status, last seen, reset reason, MQTT reconnects and TLS state (never its
+  LAN address or CA fingerprint: only whether the fingerprint matches), what
+  the server runs on (Python, kernel, CPU architecture, board model, whether
+  in a container), and how many frames the offline queue dropped for want of
+  room. The cloud's fleet admin uses them to flag nodes on older firmware than
+  their Pi, Pis on unsupported versions, and failing links. All of it is
+  additive: a cloud that doesn't read the new keys ignores them.
+
 ## [5.2.7] - 2026-12-08
 
 ### Changed
