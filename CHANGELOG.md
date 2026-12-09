@@ -11,8 +11,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Lockstep version bump in step with the cloud parent — no Pi-side server,
-  UI, or firmware code changes in this release.
+- **anthropic 2.17.0: the Pi's Claude features use API version 2026-10-21.**
+  That version refuses `temperature` / `top_p` / `top_k`, document blocks in
+  assistant turns and citations in user turns. Vision, contamination
+  identification, the Builder guide and session and experiment analysis send
+  none of them (a model, a token limit, a system prompt and text or image
+  messages), so their requests are unchanged. The SDK now sends the key as
+  `Authorization: Bearer`, and is Apache-2.0 licensed from 2.0 (MIT before).
+- **Dependency refresh.** uvicorn 0.55.0, python-socketio 5.19.0, httpx
+  0.29.0; the server image's build pin moves uv to 0.13.10; compose's ntfy
+  image moves to `binwiederhier/ntfy:v2.38.3`, still pinned to an exact tag.
+- **The dashboard bundle (`ui/dist`) is rebuilt** with Vite 8.4.1,
+  lucide-react 1.87.0 and tailwind-merge 3.7.3. The dashboard source and the
+  Builder data chunks are unchanged; the main script, the index page and the
+  third-party license list are new builds.
 
 ## [5.2.5] - 2026-12-02
 

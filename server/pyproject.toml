@@ -8,19 +8,21 @@ dependencies = [
     # major. A future FastAPI 1.x or Pydantic 3.x cannot land silently on
     # `pip install -U` without a deliberate cap bump + test run.
     "fastapi>=0.165.0,<1.0",
-    "uvicorn[standard]>=0.54.0,<1.0",
+    "uvicorn[standard]>=0.55.0,<1.0",
     "aiosqlite>=0.20,<1.0",
     "aiomqtt>=2.0,<3.0",
     # Security floors (2026-09 audit): socketio 5.16.2 / engineio 4.13.2
     # fix binary-attachment + payload-size DoS; multipart 0.0.31 fixes the
     # header / querystring / negative Content-Length DoS + smuggling set;
     # pydantic-settings 2.14.2 fixes secrets_dir symlink escape.
-    "python-socketio[asyncio_client]>=5.17.0,<6.0",
+    "python-socketio[asyncio_client]>=5.19.0,<6.0",
     "python-engineio>=4.15.1,<5.0",
-    # anthropic 1.x (httpx2-based). Only plain AsyncAnthropic(api_key=...)
-    # .messages.create(model, max_tokens, system, messages) is used — none of
-    # the parameters/aliases 1.0 removed.
-    "anthropic>=1.13.0,<2.0",
+    # anthropic 2.x sends API version 2026-10-21, which refuses temperature /
+    # top_p / top_k, document blocks in assistant turns and citations in user
+    # turns. Only plain AsyncAnthropic(api_key=...).messages.create / .stream
+    # (model, max_tokens, system, text and image messages) is used, so none
+    # of that applies; the key now goes out as `Authorization: Bearer`.
+    "anthropic>=2.17.0,<3.0",
     "httpx>=0.29.0,<1.0",
     # Pillow does not backport fixes; 13.0.0 closes the advisories open
     # against every 12.x release. Only reached via qrcode labels.

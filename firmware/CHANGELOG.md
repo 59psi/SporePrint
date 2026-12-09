@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Lockstep version bump in step with the cloud parent — no firmware code
   changes in this release.
+- The release workflow's `softprops/action-gh-release` moves to 3.0.5.
 
 ## [5.2.5] - 2026-12-02
 
