@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.7] - 2026-12-08
+
+### Changed
+
+- Version number only, so every SporePrint component is at 5.2.7. No firmware code changes.
+
 ## [5.2.6] - 2026-12-06
 
 ### Changed
