@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.8] - 2026-12-10
+
 ### Added
 
 - **The cloud can check a paired Pi's nodes and platform.** The cloud
