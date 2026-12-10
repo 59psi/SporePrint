@@ -14,6 +14,7 @@ import json
 import logging
 import math
 import os
+import platform
 import tempfile
 import time
 from collections import OrderedDict
@@ -1332,31 +1333,111 @@ async def forward_contamination_event(payload: dict) -> bool:
     return await _emit_if_connected("contamination_event", payload, confirm=True)
 
 
+# The most nodes one heartbeat lists (a node row is ~250 bytes).
+_HEARTBEAT_NODES_MAX = 64
+_platform_info_cache: dict | None = None
+
+
+def _board_model() -> str | None:
+    """The Pi's model ("Raspberry Pi 5 Model B Rev 1.0"). The device tree is
+    masked inside Docker; /proc/cpuinfo's Model line is not."""
+    try:
+        text = _Path("/proc/device-tree/model").read_text(errors="replace")
+        model = text.replace("\x00", "").strip()
+        if model:
+            return model[:80]
+    except OSError:
+        pass
+    try:
+        for line in _Path("/proc/cpuinfo").read_text(errors="replace").splitlines():
+            key, _, value = line.partition(":")
+            if key.strip() == "Model" and value.strip():
+                return value.strip()[:80]
+    except OSError:
+        pass
+    return None
+
+
+def _platform_info() -> dict:
+    """What the server runs on, for the cloud's compatibility view: Python,
+    kernel, CPU architecture, board model, and whether it runs in a
+    container. Read once: none of it changes while the process runs."""
+    global _platform_info_cache
+    if _platform_info_cache is None:
+        _platform_info_cache = {
+            "python": platform.python_version(),
+            "os": platform.system(),
+            "kernel": platform.release(),
+            "arch": platform.machine(),
+            "model": _board_model(),
+            "container": os.path.exists("/.dockerenv"),
+        }
+    return dict(_platform_info_cache)
+
+
+async def _heartbeat_nodes() -> list[dict]:
+    """Each node as its last heartbeat left it in ``hardware_nodes``: id,
+    type, firmware version, board, status, last seen, reset reason, MQTT
+    reconnects and TLS state, so the cloud can check node firmware against
+    this server. The node's LAN address and its CA fingerprint stay here
+    (only whether the fingerprint matches goes up)."""
+    async with get_db() as db:
+        cursor = await db.execute(
+            """SELECT node_id, node_type, firmware_version, board, status, last_seen,
+                      reset_reason, mqtt_reconnects, tls, tls_fallback, ca_fp_match
+               FROM hardware_nodes ORDER BY node_id LIMIT ?""",
+            (_HEARTBEAT_NODES_MAX,),
+        )
+        rows = await cursor.fetchall()
+    return [
+        {
+            "node_id": r["node_id"], "type": r["node_type"], "firmware_version": r["firmware_version"],
+            "board": r["board"], "status": r["status"], "last_seen": r["last_seen"],
+            "reset_reason": r["reset_reason"], "mqtt_reconnects": r["mqtt_reconnects"],
+            "tls": r["tls"], "tls_fallback": r["tls_fallback"], "ca_fp_match": r["ca_fp_match"],
+        }
+        for r in rows
+    ]
+
+
 async def _health_heartbeat_loop():
     """Periodically push Pi system health to cloud so mobile app can see it remotely.
 
     The beat carries the running server version (additive ``version``), the
     only place the cloud learns it after pairing — an OTA or a reinstall
-    otherwise left the cloud showing the pairing-time version. It also
+    otherwise left the cloud showing the pairing-time version — and, also
+    additive, ``nodes`` (each node's firmware and link state), ``platform``
+    (what the server runs on) and ``cloud.queue_drops``: the cloud's admin
+    policer checks a fleet's versions and health from them. It also
     re-pushes the integrations snapshot inside the relay's cache lifetime.
     """
     while _connected and _sio:
         try:
             system = await get_system_metrics()
             cloud = get_cloud_status()
-            await _sio.emit("device_health", {
+            try:
+                nodes = await _heartbeat_nodes()
+            except Exception as e:  # the beat still goes out without them
+                log.debug("Cloud: heartbeat node list failed: %s", e)
+                nodes = None
+            beat = {
                 "ts": time.time(),
                 "device_id": settings.cloud_device_id,
                 "version": server_version(),
                 "system": system,
+                "platform": _platform_info(),
                 "cloud": {
                     "connected": cloud["connected"],
                     "queue_depth": cloud["queue_depth"],
+                    "queue_drops": cloud["queue_drops"],
                     "uptime": cloud["uptime"],
                     "last_forward": cloud["last_forward"],
                     "reconnect_attempts": cloud["reconnect_attempts"],
                 },
-            })
+            }
+            if nodes is not None:
+                beat["nodes"] = nodes
+            await _sio.emit("device_health", beat)
             if time.time() - _last_snapshot_push >= _INTEGRATIONS_SNAPSHOT_INTERVAL_SECONDS:
                 await _push_integrations_snapshot()
         except asyncio.CancelledError:

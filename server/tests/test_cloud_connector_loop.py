@@ -25,6 +25,7 @@ import pytest
 import app.cloud.service as service
 from app.cloud.version import server_version
 from app.integrations import _health_sweeper
+from tests._builders import register_node
 from tests._signing import sign
 
 
@@ -486,3 +487,58 @@ async def test_heartbeat_keeps_the_integrations_cache_warm(connector, monkeypatc
                         time.time() - service._INTEGRATIONS_SNAPSHOT_INTERVAL_SECONDS)
     await _one_beat(monkeypatch, _FakeClient())
     assert connector == [1]
+
+
+async def test_heartbeat_lists_the_nodes_for_the_clouds_version_checks(connector, monkeypatch):
+    """Each node's firmware and link state goes up; its LAN address and CA
+    fingerprint stay on the Pi."""
+    await register_node("tent-b", "climate", firmware_version="5.2.7", board="esp32s3", status="online",
+                        reset_reason=1, mqtt_reconnects=2, tls=1, tls_fallback=0,
+                        ip_address="192.168.1.40", ca_fp="ab" * 32, ca_fp_match=1)
+    await register_node("tent-a", "relay", firmware_version="5.2.6", status="offline")
+    client = _FakeClient()
+    await _one_beat(monkeypatch, client)
+    beat = next(data for event, data in client.emits if event == "device_health")
+    assert [n["node_id"] for n in beat["nodes"]] == ["tent-a", "tent-b"]
+    node = beat["nodes"][1]
+    assert (node["type"], node["firmware_version"], node["board"], node["status"], node["tls"],
+            node["ca_fp_match"], node["mqtt_reconnects"]) == ("climate", "5.2.7", "esp32s3", "online", 1, 1, 2)
+    assert "ip_address" not in node and "ca_fp" not in node
+
+
+async def test_heartbeat_reports_its_platform_and_dropped_frames(connector, monkeypatch):
+    monkeypatch.setattr(service, "_queue_drops", 7)
+    client = _FakeClient()
+    await _one_beat(monkeypatch, client)
+    beat = next(data for event, data in client.emits if event == "device_health")
+    assert beat["cloud"]["queue_drops"] == 7
+    assert {"python", "os", "kernel", "arch", "model", "container"} <= set(beat["platform"])
+    assert beat["platform"]["python"].count(".") == 2
+
+
+async def test_a_heartbeat_goes_out_without_nodes_when_they_cant_be_read(connector, monkeypatch):
+    async def _broken():
+        raise RuntimeError("database is locked")
+
+    monkeypatch.setattr(service, "_heartbeat_nodes", _broken)
+    client = _FakeClient()
+    await _one_beat(monkeypatch, client)
+    beat = next(data for event, data in client.emits if event == "device_health")
+    assert "nodes" not in beat and beat["version"] == server_version()
+
+
+def test_the_board_model_falls_back_to_cpuinfo(monkeypatch, tmp_path):
+    """Docker masks the device tree; /proc/cpuinfo's Model line still names the Pi."""
+    cpuinfo = tmp_path / "cpuinfo"
+    cpuinfo.write_text("processor\t: 0\nModel\t\t: Raspberry Pi 5 Model B Rev 1.0\n")
+    real = service._Path
+
+    def fake_path(path):
+        if path == "/proc/device-tree/model":
+            return tmp_path / "missing"
+        if path == "/proc/cpuinfo":
+            return cpuinfo
+        return real(path)
+
+    monkeypatch.setattr(service, "_Path", fake_path)
+    assert service._board_model() == "Raspberry Pi 5 Model B Rev 1.0"
