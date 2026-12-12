@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.9] - 2026-12-12
+
 ### Changed
 
 - **The dashboard's small text clears WCAG AA contrast (`ui/dist` rebuilt).**
