@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The dashboard's small text clears WCAG AA contrast (`ui/dist` rebuilt).**
+  The tertiary text colour (`--text-2`) moves from `#857E6F` to `#8F8879`:
+  labels, hints, chips and table cells sat at 4.1–4.4:1 on raised panels and
+  now clear 4.5:1 on every surface. Red status text uses the lighter
+  `--err-text`, as do the sidebar's alert badge and every red label;
+  form hints, chart axes, the stacked tables' phone labels and placeholder
+  captions move off `--text-3`, which is kept for disabled controls and
+  decorative separators (now hidden from screen readers). Planner calendar
+  events grow to 11px type and 24px targets, and table sort buttons to 24px.
+  The Builder data chunks are unchanged.
+
 ## [5.2.8] - 2026-12-10
 
 ### Added
