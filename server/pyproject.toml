@@ -7,7 +7,7 @@ dependencies = [
     # Floor is the tested minimum; ceiling is the next known-breaking
     # major. A future FastAPI 1.x or Pydantic 3.x cannot land silently on
     # `pip install -U` without a deliberate cap bump + test run.
-    "fastapi>=0.165.0,<1.0",
+    "fastapi>=0.168.0,<1.0",
     "uvicorn[standard]>=0.55.0,<1.0",
     "aiosqlite>=0.20,<1.0",
     "aiomqtt>=2.0,<3.0",
@@ -16,19 +16,19 @@ dependencies = [
     # header / querystring / negative Content-Length DoS + smuggling set;
     # pydantic-settings 2.14.2 fixes secrets_dir symlink escape.
     "python-socketio[asyncio_client]>=5.19.0,<6.0",
-    "python-engineio>=4.15.1,<5.0",
+    "python-engineio>=4.15.3,<5.0",
     # anthropic 2.x sends API version 2026-10-21, which refuses temperature /
     # top_p / top_k, document blocks in assistant turns and citations in user
     # turns. Only plain AsyncAnthropic(api_key=...).messages.create / .stream
     # (model, max_tokens, system, text and image messages) is used, so none
     # of that applies; the key now goes out as `Authorization: Bearer`.
-    "anthropic>=2.17.0,<3.0",
+    "anthropic>=2.20.0,<3.0",
     "httpx>=0.29.0,<1.0",
     # Pillow does not backport fixes; 13.0.0 closes the advisories open
     # against every 12.x release. Only reached via qrcode labels.
     "pillow>=13.0.0,<14.0",
     "pydantic>=2.14.4,<3.0",
-    "pydantic-settings>=2.16.3,<3.0",
+    "pydantic-settings>=2.16.4,<3.0",
     "python-multipart>=0.0.34,<1.0",
     # Transitive (FastAPI / httpx) but security-relevant, so floored here:
     # starlette < 1.0.1 lets a crafted Host header poison request.url.path
@@ -43,7 +43,7 @@ dependencies = [
     # icalendar.prop / .parser, Component.decoded() returning str, Python
     # 3.10+) miss the Calendar / Event / add / to_ical / from_ical / walk
     # surface the two calendar feeds and their tests use.
-    "icalendar>=7.3.2,<8.0",
+    "icalendar>=7.3.3,<8.0",
     # OTA self-update: Ed25519 detached-signature verification of firmware
     # bundles fetched from updates.sporeprint.ai. cryptography ships with
     # vetted, constant-time Ed25519 — much safer than a hand-rolled
